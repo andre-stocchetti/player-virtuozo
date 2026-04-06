@@ -10,7 +10,7 @@ export default defineConfig({
   vite: {
     plugins: [tailwindcss()],
     build: {
-      chunkSizeWarningLimit: 1500,
+      chunkSizeWarningLimit: 15000,
     },
   },
 });

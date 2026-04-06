@@ -98,8 +98,9 @@ export class VirtuozoHD {
     this._context = audioContext;
 
     try {
-      // Create the pre-render worker (uses spessasynth_core for software synthesis)
-      const workerUrl = new URL('prerender-worker.ts', import.meta.url);
+      // Create the pre-render worker (resolved at runtime, not build time)
+      const workerPath = 'prerender-worker.ts';
+      const workerUrl = new URL(workerPath, import.meta.url);
       this._worker = new Worker(workerUrl, { type: 'module' });
       this._wasmReady = true;
     } catch (error) {

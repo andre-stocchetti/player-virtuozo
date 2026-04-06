@@ -86,8 +86,9 @@ export class VirtuozoPerformance {
       const wasmResponse = await fetch(wasmUrl);
       const wasmBytes = await wasmResponse.arrayBuffer();
 
-      // Register the AudioWorklet processor
-      const workletUrl = new URL('performance-worklet.ts', import.meta.url);
+      // Register the AudioWorklet processor (resolved at runtime, not build time)
+      const workletPath = 'performance-worklet.ts';
+      const workletUrl = new URL(workletPath, import.meta.url);
       await audioContext.audioWorklet.addModule(workletUrl);
 
       // Create worklet node

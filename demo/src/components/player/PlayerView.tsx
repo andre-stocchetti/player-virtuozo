@@ -22,6 +22,7 @@ import {
   setTrackVisible,
   DEMO_FILES,
   $history,
+  getUploadedFile,
 } from "@/lib/player-store";
 
 export function PlayerView() {
@@ -60,15 +61,13 @@ export function PlayerView() {
       const last = history[0];
       if (last.path.startsWith("upload:")) {
         // Uploaded file — try to restore from localStorage
-        import("@/lib/player-store").then(({ getUploadedFile }) => {
-          const data = getUploadedFile(last.path);
-          if (data) {
-            loadScore(data, last.name);
-          } else {
-            // Data lost — fall back to demo
-            loadFirstDemo();
-          }
-        });
+        const data = getUploadedFile(last.path);
+        if (data) {
+          loadScore(data, last.name);
+        } else {
+          // Data lost — fall back to demo
+          loadFirstDemo();
+        }
       } else {
         loadFromUrl(last.path, last.name);
       }
