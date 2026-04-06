@@ -1,0 +1,8 @@
+---
+import Layout from "../layouts/Layout.astro";
+import { PlayerView } from "../components/player/PlayerView";
+---
+
+<Layout title="Virtuozo Player">
+  <PlayerView client:only="react" />
+</Layout>

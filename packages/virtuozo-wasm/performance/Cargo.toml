@@ -1,0 +1,20 @@
+[package]
+name = "virtuozo-performance-wasm"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[features]
+default = ["wasm-bindgen"]
+wasm-bindgen = ["dep:wasm-bindgen"]
+worklet = []
+
+[dependencies]
+oxisynth = "0.1.0"
+wasm-bindgen = { version = "0.2", optional = true }
+
+[profile.release]
+opt-level = "s"
+lto = true

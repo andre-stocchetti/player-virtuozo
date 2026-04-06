@@ -1,0 +1,12 @@
+{
+  "name": "@virtuozo-io/player-workspace",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@9.12.3",
+  "scripts": {
+    "dev": "pnpm --filter demo dev",
+    "build": "pnpm --filter @virtuozo-io/musicxml-player build && pnpm --filter demo build",
+    "preview": "pnpm --filter demo preview"
+  }
+}

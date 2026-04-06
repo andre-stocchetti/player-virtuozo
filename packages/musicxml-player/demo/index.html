@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1">
+    <title>MusicXML Player Demo</title>
+    <script async defer src="https://buttons.github.io/buttons.js"></script>
+    <style>
+      body {
+        background-color: wheat;
+        overflow-x: none;
+      }
+      .hide {
+        display: none;
+      }
+      #player {
+        position: fixed;
+        bottom: 0;
+        width: 100%;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        z-index: 1000;
+        pointer-events: none;
+      }
+      .player {
+        font-size: larger;
+        margin: 5px;
+        height: 35px;
+        width: 35px;
+        pointer-events: auto;
+      }
+      #error {
+        background-color: brown;
+        color: lightgray;
+      }
+      #github {
+        position: absolute;
+        top: 5px;
+        right: 5px;
+      }
+      #sheet-container {
+        height: 50vh;
+      }
+      #audio-offset {
+        width: 5em;
+      }
+    </style>
+    <link rel="stylesheet" href="build/musicxml-player.css">
+    <script type="module" src="demo.mjs"></script>
+  </head>
+  <body>
+    <div id="github">
+      <a class="github-button" href="https://github.com/infojunkie/musicxml-player" data-size="large" aria-label="Visit infojunkie/musicxml-player on GitHub">Visit on GitHub</a>
+    </div>
+    <code id="version"></code>
+    <h1>MusicXML Player Demo</h1>
+    <div>
+      <label for="samples">Choose a sample from the list here</label>&nbsp;
+      <select id="samples">
+        <option value="">-- Choose --</option>
+        <option data-renderer="vrv" data-converter="midi" value="data/salma-ya-salama.mxl">Salma ya Salama (Compressed MusicXML)</option>
+        <option data-renderer="vrv" data-converter="midi" value="data/asa-branca.musicxml">Asa Branca (Uncompressed MusicXML)</option>
+        <option data-renderer="mscore" data-converter="mscore"  value="data/tutorial-apres-un-reve.musicxml">Après un rêve (MuseScore Static Rendering)</option>
+        <option data-renderer="vrv" data-converter="vrv" value="data/maqam-rast.musicxml">Maqam Rast (Microtonal MusicXML)</option>
+        <option data-renderer="vrvs" data-converter="vrvs" value="data/blackwood-ex-29.musicxml">Easley Blackwood's Ex. 29 (Microtonal MusicXML / Verovio Static Rendering)</option>
+        <option data-renderer="mscore" data-converter="mscore" value="data/shumays.musicxml">Sami Abu Shumays Lesson Intro (Microtonal MusicXML / MuseScore Static Rendering)</option>
+        <option data-renderer="vrv" data-converter="vrv" value="data/sagittal.musicxml">A Musical Example in Sagittal Notation (Microtonal MusicXML with SMuFL glyphs)</option>
+        <option data-renderer="vrv" data-converter="midi" value="data/baiao-miranda.musicxml">Baião Groove (Rhythm MusicXML)</option>
+        <option data-renderer="vrv" data-converter="mma" value="data/jazz1460.txt">Playlist: Jazz 1460 (iReal Pro)</option>
+      </select>
+    </div>
+
+    <div>
+      <label for="upload">Or upload a MusicXML file or an iReal Pro playlist</label>&nbsp;
+      <input type="file" id="upload" name="upload"/>
+      <span id="error"></span>
+    </div>
+
+    <div>
+      <label for="ireal">Or paste an iReal Pro song URI directly</label>&nbsp;
+      <input type="text" size="50" id="ireal" name="ireal" placeholder="irealb://... or irealbook://..."/>
+    </div>
+
+    <div>
+      Sheets
+      <select id="sheets"></select>
+      <span id="download-musicxml"></span>
+      <span id="download-midi"></span>
+    </div>
+
+    <div>
+      Renderer
+      <input type="radio" id="renderer-vrv" name="renderer" value="vrv"/>
+      <label for="renderer-vrv">Verovio</label>
+      <input type="radio" id="renderer-mscore" name="renderer" value="mscore"/>
+      <label for="renderer-mscore">MuseScore (Static)</label>
+      <input type="radio" id="renderer-vrvs" name="renderer" value="vrvs"/>
+      <label for="renderer-vrvs">Verovio (Static)</label>
+      <div class="renderer-options">
+        <input type="checkbox" class="option" id="option-unroll" value="unroll"/>
+        <label for="option-unroll">Unroll score</label>
+        <input type="checkbox" class="option" id="option-horizontal" value="horizontal"/>
+        <label for="option-horizontal">Horizontal layout</label>
+        <input type="checkbox" class="option" id="option-follow" value="follow"/>
+        <label for="option-follow">Follow cursor</label>
+      </div>
+    </div>
+
+    <div>
+      Converter
+      <input type="radio" id="converter-midi" name="converter" value="midi"/>
+      <label for="converter-midi">Custom MIDI</label>
+      <input type="radio" id="converter-vrv" name="converter" value="vrv"/>
+      <label for="converter-vrv">Verovio</label>
+      <input type="radio" id="converter-mma" name="converter" value="mma"/>
+      <label for="converter-mma">MMA (Musical MIDI Accompaniment)</label>
+      <input type="radio" id="converter-mscore" name="converter" value="mscore"/>
+      <label for="converter-mscore">MuseScore (Static)</label>
+      <input type="radio" id="converter-vrvs" name="converter" value="vrvs"/>
+      <label for="converter-vrvs">Verovio (Static)</label>
+    </div>
+
+    <div>
+      <label for="grooves">Groove</label>
+      <input list="grooves-list" id="grooves"/>
+      <datalist id="grooves-list"></datalist>
+      Only works with the MMA converter.
+    </div>
+
+    <div>
+      <label for="tuning">Tuning (.ascl)</label>
+      <input type="file" id="tuning" name="upload" accept=".ascl"/>
+      Only works with the Verovio converter.
+    </div>
+
+    <div>
+      <label for="velocity">Velocity</label>
+      <input type="number" id="velocity" name="velocity" value="1" min="0.25" max="2" step="0.25"/>
+      <label for="repeat">Repeat</label>
+      <select id="repeat" name="repeat">
+        <option value="0">No</option>
+        <option value="1">1</option>
+        <option value="2">2</option>
+        <option value="3">3</option>
+        <option value="4">4</option>
+        <option value="-1">∞</option>
+      </select> times
+    </div>
+
+    <div>
+      <label for="outputs">MIDI output</label>
+      <select id="outputs"></select>
+      <input type="checkbox" class="option" id="option-mute" value="mute"/>
+      <label for="option-mute">Mute</label>
+      <div>
+        If you're not using the local synth, you need to connect this output to a MIDI synth like FluidSynth, TiMidity, <a href="https://spessasus.github.io/SpessaSynth/" target="_blank">SpessaSynth</a> or <a href="https://mmontag.github.io/dx7-synth-js/" target="_blank">DX7 Synth</a>.
+      </div>
+    </div>
+
+    <div id="player">
+      <button class="player" id="rewind">⏮</button>
+      <button class="player" id="pause">⏸</button>
+      <button class="player" id="play">▶</button>
+    </div>
+
+    <div id="sheet-container"></div>
+  </body>
+</html>

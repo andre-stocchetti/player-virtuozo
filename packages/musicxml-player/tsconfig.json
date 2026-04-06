@@ -1,0 +1,52 @@
+{
+  "compilerOptions": {
+    // Transpilation settings.
+    "module": "es2020",
+    "target": "es6",
+    // Module settings.
+    "allowSyntheticDefaultImports": true,
+    "esModuleInterop": true,
+    "isolatedModules": false,
+    "moduleResolution": "node",
+    "resolveJsonModule": false,
+    // Strictness and quality settings.
+    "alwaysStrict": true,
+    "exactOptionalPropertyTypes": true,
+    "forceConsistentCasingInFileNames": true,
+    "noFallthroughCasesInSwitch": true,
+    "noImplicitOverride": true,
+    "noImplicitReturns": true,
+    "noPropertyAccessFromIndexSignature": true,
+    "noUncheckedIndexedAccess": false,
+    "noUnusedLocals": false,
+    "noUnusedParameters": false,
+    "strict": true,
+    // Type-checking settings.
+    "lib": [
+      "es2020",
+      "dom"
+    ],
+    "skipDefaultLibCheck": true,
+    "skipLibCheck": true,
+    "types": [
+      "webmidi",
+      "vitest/globals"
+    ],
+    // Output settings.
+    "sourceMap": true,
+    // Type declaration settings.
+    "declaration": true,
+    "declarationDir": "./build/types",
+    "declarationMap": true,
+    "rootDir": "./src"
+  },
+  "include": [
+    "./src/**/*.ts"
+  ],
+  "exclude": [
+    "./src/__tests__/**",
+    "./src/**/*.spec.{ts,js}",
+    "./src/**/*.test.{ts,js}",
+    "./src/helpers/spessasynth_processor.ts"
+  ]
+}

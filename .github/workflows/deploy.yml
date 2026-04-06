@@ -1,0 +1,72 @@
+name: Deploy to Production
+
+on:
+  push:
+    branches:
+      - deploy-production
+
+env:
+  IMAGE_NAME: virtuozo-player
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build Docker image
+        run: docker build -t $IMAGE_NAME:latest .
+
+      - name: Save and compress image
+        run: docker save $IMAGE_NAME:latest | gzip > image.tar.gz
+
+      - name: Copy image to server
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          source: image.tar.gz
+          target: ~/player
+
+      - name: Deploy on server
+        uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          script: |
+            cd ~/player
+            docker load < image.tar.gz
+            rm image.tar.gz
+
+            cat > docker-compose.yml << 'EOF'
+            services:
+              player:
+                image: virtuozo-player:latest
+                container_name: virtuozo-player
+                restart: unless-stopped
+                expose:
+                  - "8000"
+                volumes:
+                  - player-data:/usr/share/nginx/html/uploads
+                labels:
+                  - "traefik.enable=true"
+                  - "traefik.http.routers.player.rule=Host(`player.virtuozo.io`)"
+                  - "traefik.http.routers.player.entrypoints=websecure"
+                  - "traefik.http.routers.player.tls.certresolver=letsencrypt"
+                  - "traefik.http.services.player.loadbalancer.server.port=8000"
+                networks:
+                  - web
+
+            volumes:
+              player-data:
+
+            networks:
+              web:
+                external: true
+            EOF
+
+            docker compose up -d

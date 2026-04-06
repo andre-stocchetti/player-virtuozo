@@ -1,0 +1,26 @@
+node_modules/
+dist/
+build/
+*.tgz
+
+# Rust/WASM build artifacts
+packages/virtuozo-wasm/*/target/
+# Keep pkg/ (pre-compiled WASM needed for Docker build without Rust)
+!packages/virtuozo-wasm/*/pkg/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Environment
+.env
+.env.local
+
+# Claude
+.claude/

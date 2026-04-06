@@ -1,0 +1,15 @@
+{
+  "name": "virtuozo-performance-wasm",
+  "type": "module",
+  "version": "0.1.0",
+  "files": [
+    "virtuozo_performance_wasm_bg.wasm",
+    "virtuozo_performance_wasm.js",
+    "virtuozo_performance_wasm.d.ts"
+  ],
+  "main": "virtuozo_performance_wasm.js",
+  "types": "virtuozo_performance_wasm.d.ts",
+  "sideEffects": [
+    "./snippets/*"
+  ]
+}
